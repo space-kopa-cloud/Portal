@@ -3,12 +3,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+            apiKey: "AIzaSyCm-vfaSlLOdMN3-RAlY51NVMNsxpJ3YRk",
+            authDomain: "school-cloud-portal.firebaseapp.com",
+            projectId: "school-cloud-portal",
+            storageBucket: "school-cloud-portal.firebasestorage.app",
+            messagingSenderId: "784294397359",
+            appId: "1:784294397359:web:8f53a151c55c22dc8e36b5"
 };
 
 const app = initializeApp(firebaseConfig);
