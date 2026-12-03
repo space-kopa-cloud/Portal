@@ -19,7 +19,7 @@ let currentIndex = 0;
 let userAnswers = new Array(100).fill(null);
 // Statuses: 'yellow' (not answered), 'green' (answered), 'red' (skipped)
 let boxStatus = new Array(100).fill("yellow");
-let timeLeftSeconds = 90 * 60; // 90 minutes
+let timeLeftSeconds = 60 * 60; // 60 minutes
 let timerInterval = null;
 
 // Load Student Profile on Instruction Screen
