@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Student Approval & Exam Access</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="admin-login-box" class="auth-container">
+    <div class="card">
+      <h2>Admin Login</h2>
+      <input type="password" id="admin-pass" placeholder="Enter Admin Password" />
+      <button id="admin-login-btn" class="btn-primary">Access Dashboard</button>
+    </div>
+  </div>
+
+  <div id="admin-dashboard" class="admin-wrapper hidden">
+    <header class="admin-header">
+      <h2>Institute Exam Control Panel</h2>
+      <button onclick="location.reload()" class="btn-secondary">Logout</button>
+    </header>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Student Details</th>
+            <th>Aadhaar & DOB</th>
+            <th>Applied Course</th>
+            <th>Approval Status</th>
+            <th>Assign Exam (JS File)</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="students-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin-panel.js"></script>
+</body>
+</html>

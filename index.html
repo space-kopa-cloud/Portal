@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal - Registration & Exam Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-container">
+    <div class="tabs">
+      <button id="tab-login" class="active" onclick="switchTab('login')">Exam Login</button>
+      <button id="tab-register" onclick="switchTab('register')">New Registration</button>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <form id="login-form" class="card">
+      <h2>Student Exam Login</h2>
+      <label>Aadhaar Number (12 Digits)</label>
+      <input type="text" id="login-aadhaar" maxlength="12" pattern="\d{12}" required placeholder="Enter 12-digit Aadhaar" />
+
+      <label>Date of Birth</label>
+      <input type="date" id="login-dob" required />
+
+      <button type="submit" class="btn-primary">Verify & Proceed</button>
+      <p id="login-msg" class="status-msg"></p>
+    </form>
+
+    <!-- REGISTRATION SECTION -->
+    <form id="register-form" class="card hidden">
+      <h2>Student Registration</h2>
+      <label>Full Name</label>
+      <input type="text" id="reg-name" required placeholder="Student Full Name" />
+
+      <label>Father's Name</label>
+      <input type="text" id="reg-father" required placeholder="Father's Name" />
+
+      <label>Date of Birth</label>
+      <input type="date" id="reg-dob" required />
+
+      <label>Aadhaar Number (12 Digits)</label>
+      <input type="text" id="reg-aadhaar" maxlength="12" pattern="\d{12}" required placeholder="123456789012" />
+
+      <label>Mobile Number</label>
+      <input type="tel" id="reg-mobile" maxlength="10" required placeholder="10-digit Mobile" />
+
+      <label>Select Course</label>
+      <select id="reg-course" required>
+        <option value="">-- Choose Course --</option>
+        <option value="Tally">Tally Prime</option>
+        <option value="ADCA">ADCA</option>
+        <option value="DCA">DCA</option>
+        <option value="CC">CC (Certificate in Computer)</option>
+        <option value="AdvanceExcel">Advance Excel</option>
+      </select>
+
+      <label>Upload Passport Photo (Max 200 KB)</label>
+      <input type="file" id="reg-photo" accept="image/jpeg, image/png" required />
+      <small id="photo-size-info">Selected file: 0 KB</small>
+
+      <button type="submit" class="btn-primary">Submit for Admin Approval</button>
+      <p id="reg-msg" class="status-msg"></p>
+    </form>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    }
+  </script>
+  <script type="module" src="js/auth-student.js"></script>
+</body>
+</html>

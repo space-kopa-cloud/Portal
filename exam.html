@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Examination Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- STEP 1: STUDENT DETAILS & INSTRUCTIONS -->
+  <div id="instruction-screen" class="instruction-wrapper">
+    <div class="instruction-card">
+      <div class="student-profile-header">
+        <img id="inst-photo" src="" alt="Student Photo" />
+        <div>
+          <h2 id="inst-name">Loading...</h2>
+          <p><strong>Father's Name:</strong> <span id="inst-father"></span></p>
+          <p><strong>Aadhaar No:</strong> <span id="inst-aadhaar"></span> | <strong>DOB:</strong> <span id="inst-dob"></span></p>
+          <p><strong>Assigned Exam:</strong> <span id="inst-exam" class="badge"></span></p>
+        </div>
+      </div>
+
+      <hr />
+      <h3>Exam Instructions</h3>
+      <ul class="instructions-list">
+        <li>Total Questions: <strong>100</strong> | Total Marks: <strong>100</strong> (1 mark each, no negative marking).</li>
+        <li>Total Time: <strong>90 Minutes</strong>. The exam will auto-submit when the timer reaches 00:00.</li>
+        <li>Question Box Color Guide:
+          <span class="legend green">Green</span> = Answered,
+          <span class="legend red">Red</span> = Skipped,
+          <span class="legend yellow">Yellow</span> = Not Answered / Pending.
+        </li>
+        <li>Do not refresh or close the browser tab during the examination.</li>
+      </ul>
+
+      <button id="start-exam-btn" class="btn-primary btn-large">Take Exam</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: TWO-PANE EXAM SCREEN -->
+  <div id="exam-screen" class="exam-layout hidden">
+    
+    <!-- LEFT PANE (Divided into Top & Bottom) -->
+    <aside class="left-pane">
+      <!-- Left Top: Timer + Photo + Student Name -->
+      <div class="left-top">
+        <div class="timer-box">
+          <span>Time Remaining</span>
+          <div id="countdown-timer">90:00</div>
+        </div>
+        <div class="candidate-box">
+          <img id="exam-photo" src="" alt="Candidate" />
+          <h4 id="exam-student-name">Student Name</h4>
+          <small id="exam-course-label">Course</small>
+        </div>
+      </div>
+
+      <!-- Left Bottom: 100 Question Boxes -->
+      <div class="left-bottom">
+        <div class="palette-legend">
+          <span><i class="dot green"></i> Ans</span>
+          <span><i class="dot red"></i> Skip</span>
+          <span><i class="dot yellow"></i> Pending</span>
+        </div>
+        <div id="question-palette" class="palette-grid"></div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANE: Question & Options -->
+    <main class="right-pane">
+      <div class="question-header">
+        <span id="q-number-title">Question 1 of 100</span>
+        <button id="final-submit-btn" class="btn-danger">Submit Final Exam</button>
+      </div>
+
+      <div class="question-body">
+        <p id="q-text-en" class="q-en"></p>
+        <p id="q-text-hi" class="q-hi"></p>
+        <div id="options-container" class="options-list"></div>
+      </div>
+
+      <div class="question-footer">
+        <button id="prev-btn" class="btn-secondary">Previous</button>
+        <button id="skip-btn" class="btn-warning">Skip Question</button>
+        <button id="save-next-btn" class="btn-success">Save & Next</button>
+      </div>
+    </main>
+
+  </div>
+
+  <script type="module" src="js/exam-engine.js"></script>
+</body>
+</html>
