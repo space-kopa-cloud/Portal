@@ -8,14 +8,14 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const ADMIN_SECRET = "admin123"; // Match your admin password
+const ADMIN_SECRET = "admin123";
 let allStudents = [];
 let filteredStudents = [];
+let updatedBase64Photo = null;
 
-// 1. Admin Login Check
+// Admin Login
 document.getElementById("records-login-btn").addEventListener("click", () => {
-  const pass = document.getElementById("records-pass").value;
-  if (pass === ADMIN_SECRET) {
+  if (document.getElementById("records-pass").value === ADMIN_SECRET) {
     document.getElementById("records-login-box").classList.add("hidden");
     document.getElementById("records-dashboard").classList.remove("hidden");
     subscribeToStudents();
@@ -24,18 +24,16 @@ document.getElementById("records-login-btn").addEventListener("click", () => {
   }
 });
 
-// 2. Real-time Firestore Listener
+// Real-time Listener
 function subscribeToStudents() {
   onSnapshot(collection(db, "students"), (snapshot) => {
     allStudents = [];
-    snapshot.forEach((docSnap) => {
-      allStudents.push(docSnap.data());
-    });
+    snapshot.forEach((docSnap) => allStudents.push(docSnap.data()));
     applyFilters();
   });
 }
 
-// 3. Search & Filter Logic
+// Search & Filter
 function applyFilters() {
   const query = document.getElementById("search-input").value.trim().toLowerCase();
   const courseFilter = document.getElementById("filter-course").value;
@@ -47,10 +45,8 @@ function applyFilters() {
       (s.name && s.name.toLowerCase().includes(query)) ||
       (s.aadhaar && s.aadhaar.includes(query)) ||
       (s.mobile && s.mobile.includes(query));
-
     const matchesCourse = !courseFilter || s.course === courseFilter;
     const matchesStatus = !statusFilter || s.status === statusFilter;
-
     return matchesQuery && matchesCourse && matchesStatus;
   });
 
@@ -61,13 +57,13 @@ document.getElementById("search-input").addEventListener("input", applyFilters);
 document.getElementById("filter-course").addEventListener("change", applyFilters);
 document.getElementById("filter-status").addEventListener("change", applyFilters);
 
-// 4. Render Table Rows
+// Render Table
 function renderTable(list) {
   const tbody = document.getElementById("records-table-body");
   tbody.innerHTML = "";
 
   if (list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px;">No matching student records found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px;">No records found.</td></tr>`;
     return;
   }
 
@@ -84,10 +80,10 @@ function renderTable(list) {
       <td>${s.mobile || ""}</td>
       <td><span class="badge">${s.course || ""}</span></td>
       <td>${(s.status || "pending").toUpperCase()}</td>
-      <td>${s.assignedExam || "Locked"}</td>
       <td><strong>${scoreDisplay}</strong></td>
       <td>
         <button class="btn-edit" onclick="openEditModal('${s.aadhaar}')">Edit</button>
+        ${s.examCompleted ? `<button class="btn-ans" onclick="viewAnswers('${s.aadhaar}')">Answers</button>` : ""}
         <button class="btn-del" onclick="deleteStudent('${s.aadhaar}', '${(s.name || "").replace(/'/g, "")}')">Delete</button>
       </td>
     `;
@@ -95,10 +91,41 @@ function renderTable(list) {
   });
 }
 
-// 5. Open & Populate Edit Modal
+// Handle New Photo Selection inside Edit Modal (< 200 KB)
+document.getElementById("edit-photo-input").addEventListener("change", function (e) {
+  const file = e.target.files[0];
+  const info = document.getElementById("edit-photo-info");
+  if (!file) return;
+
+  const sizeKB = (file.size / 1024).toFixed(1);
+  if (file.size > 200 * 1024) {
+    info.textContent = `Error: Photo is ${sizeKB} KB. Must be under 200 KB!`;
+    info.style.color = "red";
+    e.target.value = "";
+    updatedBase64Photo = null;
+    return;
+  }
+
+  info.textContent = `New photo ready (${sizeKB} KB)`;
+  info.style.color = "green";
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    updatedBase64Photo = reader.result;
+    document.getElementById("edit-photo-preview").src = updatedBase64Photo;
+  };
+  reader.readAsDataURL(file);
+});
+
+// Open Edit Modal
 window.openEditModal = (aadhaar) => {
   const s = allStudents.find((item) => item.aadhaar === aadhaar);
   if (!s) return;
+
+  updatedBase64Photo = null;
+  document.getElementById("edit-photo-input").value = "";
+  document.getElementById("edit-photo-info").textContent = "";
+  document.getElementById("edit-photo-preview").src = s.photo || "";
 
   document.getElementById("edit-aadhaar-id").value = s.aadhaar;
   document.getElementById("edit-name").value = s.name || "";
@@ -117,121 +144,117 @@ document.getElementById("close-modal-btn").addEventListener("click", () => {
   document.getElementById("edit-modal").classList.add("hidden");
 });
 
-// 6. Save Edited Student Details to Firestore
+// Save Edited Details + Photo
 document.getElementById("edit-student-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const aadhaar = document.getElementById("edit-aadhaar-id").value;
   const rawScore = document.getElementById("edit-score").value.trim();
   const hasScore = rawScore !== "";
 
-  try {
-    await updateDoc(doc(db, "students", aadhaar), {
-      name: document.getElementById("edit-name").value.trim(),
-      fatherName: document.getElementById("edit-father").value.trim(),
-      dob: document.getElementById("edit-dob").value,
-      mobile: document.getElementById("edit-mobile").value.trim(),
-      course: document.getElementById("edit-course").value,
-      status: document.getElementById("edit-status").value,
-      assignedExam: document.getElementById("edit-assigned-exam").value,
-      examCompleted: hasScore,
-      score: hasScore ? Number(rawScore) : null
-    });
+  const updatePayload = {
+    name: document.getElementById("edit-name").value.trim(),
+    fatherName: document.getElementById("edit-father").value.trim(),
+    dob: document.getElementById("edit-dob").value,
+    mobile: document.getElementById("edit-mobile").value.trim(),
+    course: document.getElementById("edit-course").value,
+    status: document.getElementById("edit-status").value,
+    assignedExam: document.getElementById("edit-assigned-exam").value,
+    examCompleted: hasScore,
+    score: hasScore ? Number(rawScore) : null
+  };
 
+  // Agar nayi photo select ki gayi hai to hi photo field update karein
+  if (updatedBase64Photo) {
+    updatePayload.photo = updatedBase64Photo;
+  }
+
+  try {
+    await updateDoc(doc(db, "students", aadhaar), updatePayload);
     document.getElementById("edit-modal").classList.add("hidden");
-    alert("Student record updated successfully!");
+    alert("Student record and photo updated!");
   } catch (err) {
-    alert("Failed to update record: " + err.message);
+    alert("Failed to update: " + err.message);
   }
 });
 
-// 7. Delete Student Record
-window.deleteStudent = async (aadhaar, name) => {
-  if (!confirm(`Permanently delete record for ${name} (Aadhaar: ${aadhaar})?`)) return;
-  try {
-    await deleteDoc(doc(db, "students", aadhaar));
-  } catch (err) {
-    alert("Error deleting record: " + err.message);
+// View Student's Detailed Answer Sheet
+window.viewAnswers = (aadhaar) => {
+  const s = allStudents.find((item) => item.aadhaar === aadhaar);
+  if (!s) return;
+
+  document.getElementById("ans-modal-title").textContent = `${s.name} (${s.course}) - Score: ${s.score}/100`;
+  const tbody = document.getElementById("answers-table-body");
+  tbody.innerHTML = "";
+
+  if (!s.answerSheet || s.answerSheet.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:16px;">Detailed answers not recorded for this older exam attempt.</td></tr>`;
+  } else {
+    s.answerSheet.forEach((ans) => {
+      const tr = document.createElement("tr");
+      const statusClass = ans.selectedIndex === null ? "ans-skip" : ans.isCorrect ? "ans-correct" : "ans-wrong";
+      const statusText = ans.selectedIndex === null ? "Skipped" : ans.isCorrect ? "Correct" : "Wrong";
+
+      tr.innerHTML = `
+        <td>${ans.qNo}</td>
+        <td>${ans.questionEn}</td>
+        <td><strong>(${ans.selectedLabel})</strong> ${ans.selectedText}</td>
+        <td><strong>(${ans.correctLabel})</strong> ${ans.correctText}</td>
+        <td class="${statusClass}">${statusText}</td>
+      `;
+      tbody.appendChild(tr);
+    });
   }
+
+  document.getElementById("answers-modal").classList.remove("hidden");
 };
 
-// 8. Export Filtered Records to Excel (.xlsx)
-document.getElementById("export-excel-btn").addEventListener("click", () => {
-  if (filteredStudents.length === 0) {
-    alert("No records available to export.");
-    return;
-  }
+document.getElementById("close-ans-btn").addEventListener("click", () => {
+  document.getElementById("answers-modal").classList.add("hidden");
+});
 
-  const rows = filteredStudents.map((s, index) => ({
-    "Sr. No.": index + 1,
+// Delete Student
+window.deleteStudent = async (aadhaar, name) => {
+  if (!confirm(`Permanently delete record for ${name}?`)) return;
+  await deleteDoc(doc(db, "students", aadhaar));
+};
+
+// Export Excel
+document.getElementById("export-excel-btn").addEventListener("click", () => {
+  if (filteredStudents.length === 0) return alert("No records to export.");
+  const rows = filteredStudents.map((s, idx) => ({
+    "Sr. No.": idx + 1,
     "Student Name": s.name || "",
     "Father's Name": s.fatherName || "",
     "Aadhaar Number": s.aadhaar || "",
-    "Date of Birth": s.dob || "",
+    "DOB": s.dob || "",
     "Mobile": s.mobile || "",
-    "Applied Course": s.course || "",
-    "Approval Status": (s.status || "pending").toUpperCase(),
-    "Assigned Exam": s.assignedExam || "Not Assigned",
-    "Exam Status": s.examCompleted ? "Completed" : "Not Taken",
-    "Score (Out of 100)": s.examCompleted && s.score !== null ? s.score : "-"
+    "Course": s.course || "",
+    "Status": (s.status || "").toUpperCase(),
+    "Score": s.examCompleted && s.score !== null ? s.score : "-"
   }));
-
-  const worksheet = XLSX.utils.json_to_sheet(rows);
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Student_Records");
-
-  const today = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(workbook, `Exam_Portal_Records_${today}.xlsx`);
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Students");
+  XLSX.writeFile(wb, `Student_Records_${new Date().toISOString().slice(0, 10)}.xlsx`);
 });
 
-// 9. Export Filtered Records to PDF (.pdf)
+// Export PDF
 document.getElementById("export-pdf-btn").addEventListener("click", () => {
-  if (filteredStudents.length === 0) {
-    alert("No records available to export.");
-    return;
-  }
-
+  if (filteredStudents.length === 0) return alert("No records to export.");
   const { jsPDF } = window.jspdf;
   const docPdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
-
-  docPdf.setFontSize(16);
+  docPdf.setFontSize(15);
   docPdf.text("Student Registration & Examination Report", 40, 40);
-  docPdf.setFontSize(10);
-  docPdf.text(`Generated on: ${new Date().toLocaleString()} | Total Records: ${filteredStudents.length}`, 40, 58);
-
-  const tableColumns = [
-    "Sr.",
-    "Student Name",
-    "Father's Name",
-    "Aadhaar No",
-    "DOB",
-    "Mobile",
-    "Course",
-    "Status",
-    "Assigned Exam",
-    "Score"
-  ];
-
-  const tableRows = filteredStudents.map((s, idx) => [
-    idx + 1,
-    s.name || "",
-    s.fatherName || "",
-    s.aadhaar || "",
-    s.dob || "",
-    s.mobile || "",
-    s.course || "",
-    (s.status || "pending").toUpperCase(),
-    s.assignedExam || "Locked",
-    s.examCompleted && s.score !== null ? `${s.score}/100` : "-"
-  ]);
 
   docPdf.autoTable({
-    head: [tableColumns],
-    body: tableRows,
-    startY: 72,
-    styles: { fontSize: 8.5, cellPadding: 5 },
-    headStyles: { fillColor: [30, 41, 59] }
+    head: [["Sr.", "Name", "Father's Name", "Aadhaar", "DOB", "Mobile", "Course", "Status", "Score"]],
+    body: filteredStudents.map((s, i) => [
+      i + 1, s.name, s.fatherName, s.aadhaar, s.dob, s.mobile, s.course,
+      (s.status || "").toUpperCase(),
+      s.examCompleted && s.score !== null ? `${s.score}/100` : "-"
+    ]),
+    startY: 60,
+    styles: { fontSize: 8.5 }
   });
-
-  const today = new Date().toISOString().slice(0, 10);
-  docPdf.save(`Exam_Portal_Records_${today}.pdf`);
+  docPdf.save(`Student_Records_${new Date().toISOString().slice(0, 10)}.pdf`);
 });
