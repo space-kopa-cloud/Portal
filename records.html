@@ -5,41 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Records Manager - Edit & Export</title>
   <link rel="stylesheet" href="css/style.css" />
-  <!-- SheetJS for Excel Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- jsPDF & AutoTable for PDF Export -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-      align-items: center;
-      background: #fff;
-      padding: 15px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+      align-items: center; background: #fff; padding: 15px;
+      border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .toolbar input, .toolbar select { flex: 1; min-width: 180px; }
     .btn-excel { background: #15803d; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .btn-excel:hover { background: #166534; }
     .btn-pdf { background: #b91c1c; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .btn-pdf:hover { background: #991b1b; }
-    .btn-edit { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; }
-    .btn-del { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; margin-left: 4px; }
-    
-    /* Edit Modal */
+    .btn-edit { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+    .btn-ans { background: #0d9488; color: #fff; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; margin-left: 4px; }
+    .btn-del { background: #dc2626; color: #fff; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; margin-left: 4px; }
+
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
       display: flex; align-items: center; justify-content: center; z-index: 1000;
     }
     .modal-box {
-      background: #fff; padding: 24px; border-radius: 12px; width: 95%; max-width: 480px;
+      background: #fff; padding: 24px; border-radius: 12px; width: 95%; max-width: 520px;
       display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto;
     }
+    .modal-wide { max-width: 850px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .edit-photo-preview { width: 90px; height: 105px; object-fit: cover; border-radius: 8px; border: 2px solid #2563eb; align-self: center; }
+    .ans-correct { background: #dcfce7; color: #166534; font-weight: 600; }
+    .ans-wrong { background: #fee2e2; color: #991b1b; font-weight: 600; }
+    .ans-skip { background: #fef9c3; color: #854d0e; }
   </style>
 </head>
 <body>
@@ -63,7 +58,6 @@
       </div>
     </header>
 
-    <!-- Search, Filter & Export Toolbar -->
     <div class="toolbar">
       <input type="text" id="search-input" placeholder="Search by Name, Aadhaar, or Mobile..." />
       <select id="filter-course">
@@ -84,7 +78,6 @@
       <button id="export-pdf-btn" class="btn-pdf">Export PDF (.pdf)</button>
     </div>
 
-    <!-- Records Table -->
     <div class="table-container">
       <table>
         <thead>
@@ -97,7 +90,6 @@
             <th>Mobile</th>
             <th>Course</th>
             <th>Status</th>
-            <th>Assigned Exam</th>
             <th>Score</th>
             <th>Actions</th>
           </tr>
@@ -107,11 +99,16 @@
     </div>
   </div>
 
-  <!-- Edit Student Modal -->
+  <!-- EDIT STUDENT MODAL (Includes Photo Change) -->
   <div id="edit-modal" class="modal-overlay hidden">
     <form id="edit-student-form" class="modal-box">
       <h3>Edit Student Record</h3>
       <input type="hidden" id="edit-aadhaar-id" />
+
+      <img id="edit-photo-preview" src="" alt="Preview" class="edit-photo-preview" />
+      <label>Change Photo (Optional, Max 200 KB)</label>
+      <input type="file" id="edit-photo-input" accept="image/jpeg, image/png" />
+      <small id="edit-photo-info"></small>
 
       <label>Full Name</label>
       <input type="text" id="edit-name" required />
@@ -159,6 +156,30 @@
         <button type="submit" class="btn-primary" style="margin-top:0;">Save Changes</button>
       </div>
     </form>
+  </div>
+
+  <!-- VIEW STUDENT ANSWERS MODAL -->
+  <div id="answers-modal" class="modal-overlay hidden">
+    <div class="modal-box modal-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="ans-modal-title">Student Answer Sheet</h3>
+        <button type="button" id="close-ans-btn" class="btn-danger">Close</button>
+      </div>
+      <div class="table-container" style="max-height:65vh; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Q.No</th>
+              <th>Question</th>
+              <th>Student Answer</th>
+              <th>Correct Answer</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="answers-table-body"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/records-manager.js"></script>
