@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Result & Answer Sheet Download</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- jsPDF & AutoTable CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    .result-wrapper { max-width: 850px; margin: 30px auto; padding: 15px; }
+    .profile-banner {
+      display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+      background: #fff; padding: 20px; border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 16px;
+    }
+    .profile-banner img {
+      width: 95px; height: 110px; object-fit: cover;
+      border-radius: 8px; border: 2px solid #2563eb;
+    }
+    .score-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px 20px;
+      border-radius: 10px; margin-bottom: 16px; gap: 12px;
+    }
+    .btn-download {
+      background: #15803d; color: #fff; border: none; padding: 12px 20px;
+      border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer;
+    }
+    .btn-download:hover { background: #166534; }
+    .ans-correct { background: #dcfce7; color: #166534; font-weight: 600; }
+    .ans-wrong { background: #fee2e2; color: #991b1b; font-weight: 600; }
+    .ans-skip { background: #fef9c3; color: #854d0e; }
+  </style>
+</head>
+<body>
+
+  <!-- STEP 1: STUDENT VERIFICATION FORM -->
+  <div id="verify-box" class="auth-container">
+    <form id="result-lookup-form" class="card">
+      <h2>Check Result & Download Answers</h2>
+      <p style="font-size:13px; color:#64748b;">Apna result aur answer sheet PDF download karne ke liye Aadhaar aur DOB bharein.</p>
+
+      <label>Aadhaar Number (12 Digits)</label>
+      <input type="text" id="res-aadhaar" maxlength="12" pattern="\d{12}" required placeholder="Enter 12-digit Aadhaar" />
+
+      <label>Date of Birth</label>
+      <input type="date" id="res-dob" required />
+
+      <button type="submit" class="btn-primary">View My Result</button>
+      <p id="lookup-msg" class="status-msg"></p>
+    </form>
+  </div>
+
+  <!-- STEP 2: RESULT PREVIEW & PDF DOWNLOAD -->
+  <div id="result-view" class="result-wrapper hidden">
+    <!-- Top Student Details + Photo -->
+    <div class="profile-banner">
+      <img id="view-photo" src="" alt="Student Photo" />
+      <div style="flex: 1;">
+        <h2 id="view-name">Student Name</h2>
+        <p><strong>Father's Name:</strong> <span id="view-father"></span></p>
+        <p><strong>Aadhaar No:</strong> <span id="view-aadhaar"></span> | <strong>DOB:</strong> <span id="view-dob"></span></p>
+        <p><strong>Course:</strong> <span id="view-course" class="badge"></span> | <strong>Exam:</strong> <span id="view-exam"></span></p>
+      </div>
+      <button onclick="location.reload()" class="btn-secondary">Check Another</button>
+    </div>
+
+    <!-- Score & Download Button -->
+    <div class="score-strip">
+      <div>
+        <div style="font-size:13px; color:#1e40af; font-weight:600;">FINAL RESULT</div>
+        <div id="view-score" style="font-size:26px; font-weight:bold; color:#0f172a;">0 / 100</div>
+        <small id="view-summary" style="color:#475569;"></small>
+      </div>
+      <button id="download-pdf-btn" class="btn-download">Download Scorecard & Answers (PDF)</button>
+    </div>
+
+    <!-- Answer Sheet Preview Table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Q.No</th>
+            <th>Question</th>
+            <th>Your Answer</th>
+            <th>Correct Answer</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="view-answers-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="js/result-portal.js"></script>
+</body>
+</html>
