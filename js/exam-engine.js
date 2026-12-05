@@ -189,13 +189,30 @@ document.getElementById("final-submit-btn").addEventListener("click", () => {
 async function submitExam(autoSubmitted) {
   clearInterval(timerInterval);
   let score = 0;
-  examQuestions.forEach((q, idx) => {
-    if (userAnswers[idx] === q.correct) score++;
+
+  // Har question ka detailed response record banayein
+  const answerSheet = examQuestions.map((q, idx) => {
+    const selectedIdx = userAnswers[idx];
+    const isCorrect = selectedIdx === q.correct;
+    if (isCorrect) score++;
+
+    return {
+      qNo: q.id || idx + 1,
+      questionEn: q.en,
+      selectedIndex: selectedIdx,
+      selectedLabel: selectedIdx !== null ? q.options[selectedIdx].label : "Skipped/None",
+      selectedText: selectedIdx !== null ? q.options[selectedIdx].text : "Not Answered",
+      correctIndex: q.correct,
+      correctLabel: q.options[q.correct].label,
+      correctText: q.options[q.correct].text,
+      isCorrect: isCorrect
+    };
   });
 
   await updateDoc(doc(db, "students", aadhaar), {
     examCompleted: true,
     score: score,
+    answerSheet: answerSheet, // Student ke saare answers yahan save honge
     submittedAt: new Date().toISOString()
   });
 
